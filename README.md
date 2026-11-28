@@ -24,17 +24,17 @@ JD Collector saves the whole job post into one list on your computer. Then you c
 
 ## Before and after
 
-Saving one job by hand usually goes like this: open the post, select the text from top to bottom, copy it, switch to a doc or spreadsheet, paste it, fix the messy layout, then type in the title, company, city and link. Every single time.
+Saving one job by hand usually goes like this: select the text from top to bottom, copy it, switch to a doc, paste it, then add the link. Every single time.
 
 |  | By hand | With JD Collector |
 | --- | --- | --- |
-| Steps for one job | about 8 | **3**: click, switch back, paste |
-| Time for one job | about 2 minutes | **about 5 seconds** |
-| 30 jobs (a normal week of applying) | about 1 hour | **about 3 minutes** |
+| Steps for one job | about 5 | **3**: click, switch back, paste |
+| Time for one job | about 30 seconds | **about 5 seconds** |
+| 30 jobs (a normal week of applying) | about 15 minutes | **under 3 minutes** |
 | Finding the language needs and the deadline | read the post and note it yourself | **done for you** |
 | Giving them to AI | paste the jobs one by one | **one file, all at once** |
 
-**That's about 95% less time,** and nothing gets lost when a post is taken down.
+**About 6 times faster.** And it's not just faster: every job lands in the same tidy list, so you can sort, filter and compare them, and nothing gets lost when a post is taken down.
 
 <sub>The times are rough estimates for a typical job post. Long or messy pages take even longer by hand.</sub>
 
