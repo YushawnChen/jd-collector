@@ -49,7 +49,7 @@ Setup takes 30 seconds. The page shows you each step.
 ## What you can do with it
 
 - **Save the whole post:** title, company, place, salary, deadline and the full text.
-- **Use it where you search:** LinkedIn, Indeed, Pracuj.pl, Just Join IT and most company job pages. On other sites, select the text first, then click.
+- **Use it where you search:** LinkedIn, Indeed, Pracuj.pl, Just Join IT, Feishu Recruiting, Moka and most company job pages. Job posts in Chinese work too. On other sites, select the text first, then click.
 - **Pick the right jobs:** give stars, write notes, search, and hide jobs that need a language you don't speak.
 - **Avoid doubles:** it tells you when you save the same job twice.
 - **Take it anywhere:** export to Excel, or to a file for AI.
@@ -98,8 +98,11 @@ The best help is **making it work on more job sites**. Each site is a few lines 
 ```bash
 npm install
 npm run dev      # try your changes at http://localhost:5173
+npm test         # checks the rules and runs Grab JD on saved job pages (tests/fixtures)
 npm run build    # makes the one-file site in docs/index.html
 ```
+
+Adding a site? Save a cleaned-up copy of one of its job pages in `tests/fixtures/` and add a test next to the others.
 
 ## In one line
 

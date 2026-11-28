@@ -49,7 +49,7 @@
 ## 能用它做什么
 
 - **整条岗位都存下来：** 职位、公司、地点、薪资、截止日和完整描述。
-- **常用招聘网站都能用：** LinkedIn、Indeed、Pracuj.pl、Just Join IT，还有大部分公司官网。其他网站：先选中文字，再点按钮。
+- **常用招聘网站都能用：** LinkedIn、Indeed、Pracuj.pl、Just Join IT、飞书招聘、Moka，还有大部分公司官网。中文岗位也能识别。其他网站：先选中文字，再点按钮。
 - **帮你挑岗位：** 打星、写备注、搜索，还能把要求你不会的语言的岗位藏起来。
 - **不会存重复：** 同一个岗位存第二次，它会提醒你。
 - **随时带走：** 导出成 Excel 表格，或者导出成给 AI 的文件。
@@ -98,8 +98,11 @@
 ```bash
 npm install
 npm run dev      # 在 http://localhost:5173 试你的改动
+npm test         # 检查规则，并在存好的岗位页上跑一遍「Grab JD」（tests/fixtures）
 npm run build    # 生成单文件网站：docs/index.html
 ```
+
+想适配新网站？把它的一个岗位页（去掉个人信息）存进 `tests/fixtures/`，照着其他测试加一条就行。
 
 ## 总结一下
 
