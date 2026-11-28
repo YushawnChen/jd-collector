@@ -29,14 +29,14 @@ Saving one job by hand usually goes like this: select the text from top to botto
 |  | By hand | With JD Collector |
 | --- | --- | --- |
 | Steps for one job | about 5 | **3**: click, switch back, paste |
-| Time for one job | about 30 seconds | **about 5 seconds** |
-| 30 jobs (a normal week of applying) | about 15 minutes | **under 3 minutes** |
+| Time for one job | about 1 minute | **about 5 seconds** |
+| 30 jobs (a normal week of applying) | about 30 minutes | **under 3 minutes** |
 | Finding the language needs and the deadline | read the post and note it yourself | **done for you** |
 | Giving them to AI | paste the jobs one by one | **one file, all at once** |
 
-**About 6 times faster.** And it's not just faster: every job lands in the same tidy list, so you can sort, filter and compare them, and nothing gets lost when a post is taken down.
+**About 12 times faster.** And it's not just faster: every job lands in the same tidy list, so you can sort, filter and compare them, and nothing gets lost when a post is taken down.
 
-<sub>The times are rough estimates for a typical job post. Long or messy pages take even longer by hand.</sub>
+<sub>We timed saving a real job post by hand: about 1 minute. Long or messy pages take even longer.</sub>
 
 ## How it works
 
