@@ -61,7 +61,7 @@ const en = {
   gDone: "Got it",
   tagline: "Save the jobs you like in one click. Just the JD, ready to analyze later.",
   pasteTitle: "Add a job",
-  pasteHint: "After clicking “Grab JD”, press ⌘V (Ctrl+V).",
+  pasteHint: "After clicking “Grab JD”, press ⌘V.",
   grab: "Grab JD",
 
   // getting started
@@ -136,6 +136,9 @@ const en = {
   folderChosen: "Auto-saving to “{name}”",
   folderFailed: "Couldn’t use that folder. Try another one, like a new folder in Documents.",
   storageBlocked: "Your latest changes aren’t saved",
+  oldButton: "Your “Grab JD” button is out of date",
+  oldButtonBody: "The job was saved. To get the newest fixes, drag the new button from this page to your bookmarks bar and delete the old one.",
+  oldButtonAction: "Show the new button",
   importTooBig: "That file is too big to be a JD Collector backup.",
   folderReadFailed: "Couldn’t read your folder, so nothing was written to it. Try choosing it again.",
   folderUnreadable: "The file in your folder was damaged. A copy was kept as {file}, and your jobs were merged with the latest daily backup.",
@@ -259,7 +262,7 @@ const zh: typeof en = {
   heroBody: "看到喜欢的岗位，点一下就存到这里。之后方便比较分析，也能导出发给 AI。",
   heroMeta: "免费 · 不用注册 · 数据只存在你电脑上",
   heroDesktop: "在手机上：复制岗位描述，粘贴到下面就行。一键抓取按钮需要在电脑上用。",
-  heroSites: "支持 LinkedIn、Indeed、Pracuj.pl、Just Join IT 和很多公司官网招聘页。",
+  heroSites: "支持 LinkedIn、Indeed、Pracuj.pl、Just Join IT、飞书招聘、Moka 和很多公司官网招聘页。",
   notAffiliated: "独立小工具，与 LinkedIn、Indeed 等招聘网站无任何关联。",
   pasteLost: "书签栏里没有「抓取 JD」？把这个拖上去：",
   iSpeak: "我会：{list}",
@@ -312,7 +315,7 @@ const zh: typeof en = {
   gDone: "知道了",
   tagline: "一键保存喜欢的岗位，只留 JD，方便之后分析。",
   pasteTitle: "添加岗位",
-  pasteHint: "点完「抓取 JD」后，按 ⌘V（Windows 按 Ctrl+V）。",
+  pasteHint: "点完「抓取 JD」后，按 ⌘V。",
   grab: "抓取 JD",
 
   // getting started
@@ -385,6 +388,9 @@ const zh: typeof en = {
   folderChosen: "自动保存到「{name}」",
   folderFailed: "没法用这个文件夹。换一个试试，比如在「文稿」里新建一个。",
   storageBlocked: "最新的改动没有保存",
+  oldButton: "你的「抓取 JD」按钮旧了",
+  oldButtonBody: "这条岗位已经存好了。想用上最新的修复：把页面上的新按钮拖到书签栏，再删掉旧的。",
+  oldButtonAction: "看新按钮",
   importTooBig: "文件太大，不像是 JD 收集箱的备份。",
   folderReadFailed: "没能读取你的文件夹，所以没有往里写任何东西。请重新选择一次。",
   folderUnreadable: "文件夹里的文件损坏了。原文件已另存为 {file}，岗位已和最近一天的备份合并。",
@@ -502,6 +508,13 @@ export type Key = keyof typeof en
 const dict = { en, zh }
 const KEY = "jd-collector.lang"
 
+/** Mac shows ⌘ shortcuts; everyone else gets Ctrl. */
+export const IS_MAC = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent)
+/** The paste shortcut as separate keys, for <Kbd> pictures. */
+export const PASTE_KEYS = IS_MAC ? ["⌘", "V"] : ["Ctrl", "V"]
+/** Texts are written with Mac shortcuts; on Windows and Linux they are switched to Ctrl. */
+const platformKeys = (s: string) => (IS_MAC ? s : s.replace(/⌘⇧B/g, "Ctrl+Shift+B").replace(/⌘\s?V/g, "Ctrl+V"))
+
 function initialLang(): Lang {
   try {
     const v = localStorage.getItem(KEY)
@@ -509,7 +522,8 @@ function initialLang(): Lang {
   } catch {
     /* storage unavailable */
   }
-  return "en"
+  // First visit: follow the browser's language.
+  return typeof navigator !== "undefined" && /^zh/i.test(navigator.language || "") ? "zh" : "en"
 }
 
 type Ctx = { lang: Lang; setLang: (l: Lang) => void; t: (k: Key, vars?: Record<string, string | number>) => string }
@@ -531,7 +545,7 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
   }, [lang])
   const t = React.useCallback(
     (k: Key, vars?: Record<string, string | number>) =>
-      dict[lang][k]
+      platformKeys(dict[lang][k])
         .replace(/\{(\w+)\}/g, (_, v: string) => (vars && vars[v] !== undefined ? String(vars[v]) : `{${v}}`))
         // English singulars: "1 jobs" -> "1 job", "1 new jobs" -> "1 new job", "1 were" -> "1 was".
         .replace(/\b1 (new )?jobs\b/g, "1 $1job")

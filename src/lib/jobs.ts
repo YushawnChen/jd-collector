@@ -72,6 +72,9 @@ export function sourceFromUrl(url: string): string {
   }
 }
 
+/** The version of grab.js shipped with this page. Pastes from an older button get a gentle "please update". */
+export const GRAB_VERSION = 2
+
 /** True when a key came from a real link, not just from title + company. */
 export const keyHasLink = (key: string) => !key.includes("|")
 
@@ -92,10 +95,10 @@ export function jobKeyFor(url: string, title: string, company: string): string {
   }
 }
 
-const INTERN = /\b(intern|internship|trainee|werkstudent|praktikum)\b|staż|stażyst|praktyk|\bstage\b|stagiaire/
-const GRADUATE = /graduate (programme|program)|early careers?|new grad|absolwent/
-const PART = /part[- ]?time|student job|pół etatu|niepełny wymiar|teilzeit/
-const FULL = /full[- ]?time|pełny etat|umowa o pracę|vollzeit|permanent/
+const INTERN = /\b(intern|internship|trainee|werkstudent|praktikum)\b|staż|stażyst|praktyk|\bstage\b|stagiaire|实习/
+const GRADUATE = /graduate (programme|program)|early careers?|new grad|absolwent|校招|校园招聘|应届|管培生|管理培训生/
+const PART = /part[- ]?time|student job|pół etatu|niepełny wymiar|teilzeit|兼职/
+const FULL = /full[- ]?time|pełny etat|umowa o pracę|vollzeit|permanent|全职|社招|社会招聘/
 function typeIn(s: string, contract: boolean): EmploymentType {
   if (INTERN.test(s)) return "internship"
   if (GRADUATE.test(s)) return "graduate"
@@ -121,19 +124,19 @@ function mapEmployment(raw: string, title: string, text: string): EmploymentType
 
 function mapWorkMode(raw: string, text: string): WorkMode {
   const s = `${raw} ${text.slice(0, 4000)}`.toLowerCase()
-    .replace(/\b(not|no|non)[- ](fully )?(remote|hybrid)\b|\b(remote|hybrid)( work(ing)?)? (is )?(not|isn['’]t) (possible|available|an option|offered)|\bwithout (the )?(option|possibility) (of|to work) (remote|hybrid)/g, " ")
-  if (/\bhybrid|hybrydow/.test(s)) return "hybrid"
-  if (/\bremote\b|zdaln|telecommute|work from home|home office/.test(s)) return "remote"
-  if (/on-?site|stacjonarn|in the office|vor ort/.test(s)) return "onsite"
+    .replace(/(不支持|不接受|非|不可|无法)(远程|居家|混合)|\b(not|no|non)[- ](fully )?(remote|hybrid)\b|\b(remote|hybrid)( work(ing)?)? (is )?(not|isn['’]t) (possible|available|an option|offered)|\bwithout (the )?(option|possibility) (of|to work) (remote|hybrid)/g, " ")
+  if (/\bhybrid|hybrydow|混合办公|混合模式/.test(s)) return "hybrid"
+  if (/\bremote\b|zdaln|telecommute|work from home|home office|远程办公|远程工作|居家办公|在家办公|可远程/.test(s)) return "remote"
+  if (/on-?site|stacjonarn|in the office|vor ort|坐班|驻场|到岗办公|现场办公/.test(s)) return "onsite"
   return "unknown"
 }
 
 const LANGS: [string, RegExp][] = [
-  ["English", /\benglish\b|angielsk|englisch|anglais|inglés/i],
-  ["Polish", /\bpolish\b|polsk|polnisch/i],
-  ["German", /\bgerman\b|niemieck|deutsch/i],
-  ["French", /\bfrench\b|francusk|französisch|français/i],
-  ["Spanish", /\bspanish\b|hiszpańsk|spanisch|español/i],
+  ["English", /\benglish\b|angielsk|englisch|anglais|inglés|英语|英文|雅思|托福|\bielts\b|\btoefl\b|cet-?[46]|[四六]级/i],
+  ["Polish", /\bpolish\b|polsk|polnisch|波兰语/i],
+  ["German", /\bgerman\b|niemieck|deutsch|德语|德文/i],
+  ["French", /\bfrench\b|francusk|französisch|français|法语|法文/i],
+  ["Spanish", /\bspanish\b|hiszpańsk|spanisch|español|西班牙语/i],
   ["Italian", /\bitalian\b|włosk|italienisch/i],
   ["Dutch", /\bdutch\b|niderlandzk|niederländisch/i],
   ["Portuguese", /\bportuguese\b|portugalsk/i],
@@ -143,16 +146,16 @@ const LANGS: [string, RegExp][] = [
   ["Finnish", /\bfinnish\b|fińsk/i],
   ["Czech", /\bczech\b|czesk/i],
   ["Ukrainian", /\bukrainian\b|ukraińsk/i],
-  ["Russian", /\brussian\b|rosyjsk/i],
-  ["Chinese", /\b(chinese|mandarin|cantonese)\b|chińsk/i],
-  ["Japanese", /\bjapanese\b|japońsk/i],
-  ["Korean", /\bkorean\b|koreańsk/i],
+  ["Russian", /\brussian\b|rosyjsk|俄语/i],
+  ["Chinese", /\b(chinese|mandarin|cantonese)\b|chińsk|普通话|粤语|汉语|中文(读写|听说|母语|流利|沟通)/i],
+  ["Japanese", /\bjapanese\b|japońsk|日语|日文|jlpt/i],
+  ["Korean", /\bkorean\b|koreańsk|韩语|韩文/i],
   ["Arabic", /\barabic\b|arabsk/i],
   ["Turkish", /\bturkish\b|tureck/i],
 ]
-const REQ = /(fluent|fluency|native|required|must|mandatory|very good|good|proficient|proficiency|advanced|excellent|strong|business|c1|c2|b2|biegł|dobra znajomość|wymagan|fließend|verhandlungssicher)/i
-const NOT_NEEDED = /\b(not|no|isn['’]t|aren['’]t|without)\b[^.;\n]{0,25}\b(required|needed|necessary|mandatory|essential|must)\b|\bnot (a )?(requirement|must)\b|\bno need\b|nie (jest )?(wymagan|potrzebn|konieczn)|niewymagan|nicht (erforderlich|notwendig|nötig)|keine .{0,20}kenntnisse/i
-const NICE = /(plus|advantage|nice to have|asset|bonus|preferred|welcome|desirable|mile widzian|atut|von vorteil)/i
+const REQ = /(fluent|fluency|native|required|must|mandatory|very good|good|proficient|proficiency|advanced|excellent|strong|business|c1|c2|b2|biegł|dobra znajomość|wymagan|fließend|verhandlungssicher|熟练|流利|精通|良好|优秀|要求|必须|具备|读写|听说|工作语言|六级|cet-?6|雅思|托福)/i
+const NOT_NEEDED = /\b(not|no|isn['’]t|aren['’]t|without)\b[^.;\n]{0,25}\b(required|needed|necessary|mandatory|essential|must)\b|\bnot (a )?(requirement|must)\b|\bno need\b|nie (jest )?(wymagan|potrzebn|konieczn)|niewymagan|nicht (erforderlich|notwendig|nötig)|keine .{0,20}kenntnisse|不要求|无需|不需要|不限/i
+const NICE = /(plus|advantage|nice to have|asset|bonus|preferred|welcome|desirable|mile widzian|atut|von vorteil|优先|加分|更佳|者佳)/i
 
 /** Detects the language the posting itself is written in (only the common non-English ones). */
 function postingLanguage(text: string): string | null {
@@ -168,12 +171,15 @@ function postingLanguage(text: string): string | null {
     ["Italian", count(/\s(e|il|gli|per|con|una|nostro)\s/g)],
   ]
   scores.sort((a, b) => b[1] - a[1])
+  // Mostly Chinese characters: the job is written in Chinese.
+  const han = (head.match(/[\u4e00-\u9fff]/g) || []).length
+  if (han > 40 && han > head.replace(/\s/g, "").length * 0.3) return "Chinese"
   return scores[0][1] >= 12 && scores[0][1] > en * 1.5 ? scores[0][0] : null
 }
 
 /** The part of the sentence that talks about this language, so "English required, Polish a plus" isn't read as English being a plus. */
 function clauseAround(text: string, start: number, end: number): string {
-  const STOP = /[.;!?\n•]|,\s|\s(and|or|oraz|lub|und|oder)\s/gi
+  const STOP = /[.;!?\n•。；！？，]|,\s|\s(and|or|oraz|lub|und|oder)\s/gi
   let from = Math.max(0, start - 80)
   let to = Math.min(text.length, end + 80)
   const before = text.slice(from, start)
@@ -275,6 +281,8 @@ export type Captured = {
   url?: string; title?: string; company?: string; location?: string; workMode?: string
   employmentType?: string; salary?: string; postedAt?: string; deadline?: string
   description?: string; method?: string; capturedAt?: string
+  /** Version of the Grab JD script that made this (see grab.js). */
+  v?: number
   /** Languages the page lists on their own, with levels (e.g. Just Join IT's "Polish C2"). They are requirements. */
   pageLanguages?: { name: string; level?: string }[]
 }
@@ -332,7 +340,7 @@ export function toJob(c: Captured): Job {
     employmentType: mapEmployment(c.employmentType || "", title, description),
     languages: languagesFor(c, description),
     level: pick(/(final|last|penultimate|3rd|4th|third|fourth|second|2nd|1st|first)[- ]year[^.\n]{0,40}|currently (enrolled|pursuing)[^.\n]{0,50}|(bachelor|master)'?s? (student|degree)[^.\n]{0,40}|status(u)? studenta[^.\n]{0,30}|student(em|ką)? (iii|iv|ostatniego|3|4)[^.\n]{0,30}/i, description),
-    salary: (cleanSalary(c.salary) || pick(/\d[\d\s.,]*\s*[-–—]\s*\d[\d\s.,]*\s*(pln|zł|zl|eur|€|usd|\$|gbp|£|chf|sek|dkk|nok)[^\n]{0,25}|\d[\d\s.,]{2,}\s*(pln|zł|eur|€|gbp|£|usd)\s*(monthly|gross|brutto|netto|\/\s*(mth|month|mies|year|yr))?/i, description, 60)).trim(),
+    salary: (cleanSalary(c.salary) || pick(/\d+(\.\d+)?\s*[kK千]\s*[-–~～至到]\s*\d+(\.\d+)?\s*[kK千](\s*[·×*]\s*\d+\s*薪)?|\d+(\.\d+)?\s*[-–~～至到]\s*\d+(\.\d+)?\s*万(\s*\/\s*年|每年)?|\d+\s*([-–~～至到]\s*\d+\s*)?元\s*\/\s*(天|日|月|小时|时)|(RMB|CNY|¥|￥)\s*\d[\d,.]*(\s*[-–~～]\s*\d[\d,.]*)?|\d[\d\s.,]*\s*[-–—]\s*\d[\d\s.,]*\s*(pln|zł|zl|eur|€|usd|\$|gbp|£|chf|sek|dkk|nok)[^\n]{0,25}|\d[\d\s.,]{2,}\s*(pln|zł|eur|€|gbp|£|usd)\s*(monthly|gross|brutto|netto|\/\s*(mth|month|mies|year|yr))?/i, description, 60)).trim(),
     postedAt: (c.postedAt || "").slice(0, 10),
     deadline: normalizeDate(c.deadline || "") || findDeadline(description),
     description,
@@ -377,8 +385,11 @@ export function fromClipboard(html: string, plain: string): Captured | { error: 
   const rest = lines.filter((l) => l !== urlLine)
   // Only a link: say so. Some text, but too little to be a job ad: say that instead (it isn't "just a link").
   if (!rest.length) return { error: urlLine ? "pasteLinkOnly" : "pasteEmpty" }
-  const words = rest.join(" ").split(/\s+/).filter(Boolean).length
-  if (rest.join(" ").length < 40 || words < 6) return { error: "pasteTooShort" }
+  // Chinese, Japanese and Korean don't put spaces between words: each character counts as one word (and two letters of length).
+  const joined = rest.join(" ")
+  const cjk = (joined.match(/[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/g) || []).length
+  const words = joined.replace(/[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/g, " ").split(/\s+/).filter(Boolean).length + cjk
+  if (joined.length + cjk < 40 || words < 6) return { error: "pasteTooShort" }
   const sep = rest.find((l) => / · /.test(l))
   const [company, location] = sep ? sep.split(" · ").map((s) => s.trim()) : [rest[1] && rest[1].length < 60 ? rest[1] : "", ""]
   return { url: urlLine, title: rest[0].slice(0, 200), company, location, description: text, method: "text" }
