@@ -10,6 +10,7 @@
 
 [![GitHub stars](https://img.shields.io/github/stars/YushawnChen/jd-collector?style=flat)](https://github.com/YushawnChen/jd-collector/stargazers)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+[![比手动节省 92% 时间](https://img.shields.io/badge/%E6%AF%94%E6%89%8B%E5%8A%A8%E8%8A%82%E7%9C%81-92%25%20%E6%97%B6%E9%97%B4-brightgreen)](#用之前-vs-用之后)
 
 <img src="docs/images/demo.gif" alt="在岗位页点「Grab JD」，回来按 ⌘V，岗位就存进列表了" width="100%">
 
@@ -33,7 +34,7 @@ JD 收集箱把整条岗位存进你电脑上的一张表。存好以后，可�
 | 找语言要求和截止日期 | 自己读完再记下来 | **自动帮你找出来** |
 | 交给 AI 分析 | 一个个岗位粘进去 | **一个文件，一次发完** |
 
-**大约快 12 倍。** 而且不只是快：每个岗位都整齐地进到同一张表里，能排序、筛选、对比；岗位下架了也不会丢。
+**比手动复制粘贴节省 92% 的时间。** 而且不只是快：每个岗位都整齐地进到同一张表里，能排序、筛选、对比；岗位下架了也不会丢。
 
 <sub>手动存一个真实岗位，我们实测大约 1 分钟。岗位越长、页面越乱，手动花的时间越多。</sub>
 

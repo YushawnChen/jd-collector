@@ -10,6 +10,7 @@ Free · Nothing to install · No sign-up · Your jobs stay on your computer
 
 [![GitHub stars](https://img.shields.io/github/stars/YushawnChen/jd-collector?style=flat)](https://github.com/YushawnChen/jd-collector/stargazers)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+[![Time saved vs copy-paste: 92%](https://img.shields.io/badge/time%20saved%20vs%20copy--paste-92%25-brightgreen)](#before-and-after)
 ![Data sent anywhere: none](https://img.shields.io/badge/data%20sent%20anywhere-none-brightgreen)
 
 <img src="docs/images/demo.gif" alt="Click Grab JD on a job post, go back, press Cmd+V: the job is saved in your list" width="100%">
@@ -34,7 +35,7 @@ Saving one job by hand usually goes like this: select the text from top to botto
 | Finding the language needs and the deadline | read the post and note it yourself | **done for you** |
 | Giving them to AI | paste the jobs one by one | **one file, all at once** |
 
-**About 12 times faster.** And it's not just faster: every job lands in the same tidy list, so you can sort, filter and compare them, and nothing gets lost when a post is taken down.
+**92% less time than copying by hand.** And it's not just faster: every job lands in the same tidy list, so you can sort, filter and compare them, and nothing gets lost when a post is taken down.
 
 <sub>We timed saving a real job post by hand: about 1 minute. Long or messy pages take even longer.</sub>
 
