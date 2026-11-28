@@ -22,6 +22,22 @@ Looking for a job means too many open tabs, copying jobs into a spreadsheet by h
 
 JD Collector saves the whole job post into one list on your computer. Then you can rate them, compare them, or send them all to AI at once.
 
+## Before and after
+
+Saving one job by hand usually goes like this: open the post, select the text from top to bottom, copy it, switch to a doc or spreadsheet, paste it, fix the messy layout, then type in the title, company, city and link. Every single time.
+
+|  | By hand | With JD Collector |
+| --- | --- | --- |
+| Steps for one job | about 8 | **3**: click, switch back, paste |
+| Time for one job | about 2 minutes | **about 5 seconds** |
+| 30 jobs (a normal week of applying) | about 1 hour | **about 3 minutes** |
+| Finding the language needs and the deadline | read the post and note it yourself | **done for you** |
+| Giving them to AI | paste the jobs one by one | **one file, all at once** |
+
+**That's about 95% less time,** and nothing gets lost when a post is taken down.
+
+<sub>The times are rough estimates for a typical job post. Long or messy pages take even longer by hand.</sub>
+
 ## How it works
 
 | 1. Add the button | 2. Click it on a job post | 3. Paste it back |
