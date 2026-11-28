@@ -41,6 +41,6 @@
     "vite-plugin-singlefile": "^2.3.4",
     "vitest": "^5.1.2"
   },
-  "description": "Save job posts into one list with one click. 92% less time than copy-paste.",
+  "description": "Save job posts from any site into one clean file, ready to hand to AI. 92% less time than copy-paste.",
   "license": "MIT"
 }
