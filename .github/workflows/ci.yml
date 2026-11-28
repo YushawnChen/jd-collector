@@ -1,0 +1,32 @@
+# On every push and pull request: lint, test, build, and make sure the committed website
+# (docs/index.html) and the minified button (grab.min.js) match what the source builds.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+      - name: Built files are up to date
+        run: |
+          if ! git diff --quiet -- docs/index.html src/bookmarklet/grab.min.js; then
+            echo "::error::docs/index.html or grab.min.js is out of date. Run 'npm run build' and commit the result."
+            git diff --stat -- docs/index.html src/bookmarklet/grab.min.js
+            exit 1
+          fi
