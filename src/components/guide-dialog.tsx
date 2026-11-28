@@ -4,7 +4,7 @@
 import * as React from "react"
 import { CircleCheck, Download, FolderOpen, MousePointerClick } from "lucide-react"
 
-import { type Key, useI18n } from "@/lib/i18n"
+import { type Key, PASTE_KEYS, useI18n } from "@/lib/i18n"
 import { folderSupported } from "@/lib/folder"
 import { cn } from "@/lib/utils"
 import { BookmarkletLink } from "@/components/bookmarklet"
@@ -87,8 +87,8 @@ export function GuideDialog({
           <Done>{t("g3Done")}</Done>
         ) : (
           <Hint>
-            {t("g3Do").replace("⌘V", "")}
-            <KbdGroup><Kbd>⌘</Kbd><Kbd>V</Kbd></KbdGroup>
+            {t("g3Do").replace(/(⌘|Ctrl\+)V/, "")}
+            <KbdGroup>{PASTE_KEYS.map((k) => <Kbd key={k}>{k}</Kbd>)}</KbdGroup>
           </Hint>
         )
       case 4:

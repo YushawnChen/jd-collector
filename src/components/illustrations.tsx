@@ -3,7 +3,7 @@
 import type * as React from "react"
 import { BookmarkPlus, CircleCheck, FileJson, FileSpreadsheet, FileText, Folder, FolderCheck, Lock, MousePointer2, Star } from "lucide-react"
 
-import { useI18n } from "@/lib/i18n"
+import { PASTE_KEYS, useI18n } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 import { Kbd } from "@/components/ui/kbd"
 import { LogoMark } from "@/components/logo"
@@ -144,8 +144,9 @@ export function PasteArt({ className }: { className?: string }) {
           <span className="text-[8px] font-semibold">{t("appName")}</span>
         </div>
         <div className="border-primary/50 bg-primary/5 flex h-[30%] shrink-0 items-center justify-center gap-1 rounded-md border border-dashed">
-          <Kbd className="jdc-key h-4 min-w-4 text-[9px] shadow-sm">⌘</Kbd>
-          <Kbd className="jdc-key h-4 min-w-4 text-[9px] shadow-sm">V</Kbd>
+          {PASTE_KEYS.map((k) => (
+            <Kbd key={k} className="jdc-key h-4 min-w-4 text-[9px] shadow-sm">{k}</Kbd>
+          ))}
         </div>
         <div className="jdc-row ring-border bg-background flex items-center gap-1.5 rounded-md p-1 shadow-sm ring-1">
           <span className="flex size-3.5 shrink-0 items-center justify-center rounded-sm bg-sky-500 text-[7px] font-bold text-white">A</span>

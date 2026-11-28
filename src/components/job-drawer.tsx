@@ -1,5 +1,5 @@
 // Side drawer for checking and editing one job. Structure follows the Shadcn UI Kit
-// "tables19" edit drawer: Drawer (right) + FieldGroup + DrawerFooter.
+// "tables19" edit panel: a side sheet + FieldGroup + footer.
 import * as React from "react"
 import { Building2, CircleCheck, Copy, ExternalLink, Link2, MapPin, Star, Trash2, Undo2 } from "lucide-react"
 import { toast } from "sonner"
@@ -9,7 +9,7 @@ import { type Key, useI18n } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
-import { Drawer, DrawerContent, DrawerDescription, DrawerFooter, DrawerHeader, DrawerTitle } from "@/components/ui/drawer"
+import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet"
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel, FieldSeparator } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput, InputGroupTextarea } from "@/components/ui/input-group"
@@ -120,9 +120,9 @@ export function JobDrawer({
   }
 
   return (
-    <Drawer direction="right" open={open} onOpenChange={(o) => (o ? onOpenChange(true) : requestClose())}>
-      {/* Full width on phones, so the fields have room; a side panel from tablets up. */}
-      <DrawerContent className="data-[vaul-drawer-direction=right]:w-full data-[vaul-drawer-direction=right]:sm:w-3/4 data-[vaul-drawer-direction=right]:sm:max-w-2xl">
+    // Full width on phones, so the fields have room; a side panel from tablets up (see Sheet).
+    <Sheet open={open} onOpenChange={(o) => (o ? onOpenChange(true) : requestClose())}>
+      <SheetContent>
         <form
           onSubmit={(e) => {
             e.preventDefault()
@@ -131,12 +131,12 @@ export function JobDrawer({
           noValidate
           className="flex min-h-0 flex-1 flex-col"
         >
-          <DrawerHeader>
-            <DrawerTitle>{job.status === "inbox" ? t("drawerCheck") : t("drawerEdit")}</DrawerTitle>
-            <DrawerDescription>
+          <SheetHeader>
+            <SheetTitle>{job.status === "inbox" ? t("drawerCheck") : t("drawerEdit")}</SheetTitle>
+            <SheetDescription>
               {t("drawerMeta", { date: new Date(job.capturedAt).toLocaleDateString(lang === "zh" ? "zh-CN" : "en-GB", { year: "numeric", month: "short", day: "numeric" }) })}
-            </DrawerDescription>
-          </DrawerHeader>
+            </SheetDescription>
+          </SheetHeader>
 
           <FieldGroup className="min-h-0 flex-1 overflow-y-auto px-4 py-1">
             {changedElsewhere && (
@@ -297,7 +297,7 @@ export function JobDrawer({
           </FieldGroup>
 
           {askDiscard ? (
-            <DrawerFooter className="flex-row flex-wrap items-center justify-end" role="alertdialog" aria-label={t("discardTitle")}>
+            <SheetFooter className="flex-row flex-wrap items-center justify-end" role="alertdialog" aria-label={t("discardTitle")}>
               <span className="mr-auto text-sm font-medium">{t("discardTitle")}</span>
               <Button type="button" variant="outline" onClick={() => { setBase(null); onOpenChange(false) }}>
                 {t("discard")}
@@ -305,9 +305,9 @@ export function JobDrawer({
               <Button type="button" autoFocus onClick={() => setAskDiscard(false)}>
                 {t("keepEditing")}
               </Button>
-            </DrawerFooter>
+            </SheetFooter>
           ) : (
-          <DrawerFooter className="flex-row flex-wrap justify-end">
+          <SheetFooter className="flex-row flex-wrap justify-end">
             <Button
               type="button"
               variant="ghost"
@@ -334,10 +334,10 @@ export function JobDrawer({
               <CircleCheck data-icon="inline-start" />
               {job.status === "inbox" ? t("confirmSave") : t("saveChanges")}
             </Button>
-          </DrawerFooter>
+          </SheetFooter>
           )}
         </form>
-      </DrawerContent>
-    </Drawer>
+      </SheetContent>
+    </Sheet>
   )
 }
