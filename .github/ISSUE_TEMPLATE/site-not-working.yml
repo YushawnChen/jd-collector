@@ -1,0 +1,35 @@
+name: A job site doesn't work
+description: Grab JD didn't save a job correctly. Tell us where, and we'll make it work.
+title: "Site not working: "
+labels: ["site support"]
+body:
+  - type: input
+    id: link
+    attributes:
+      label: Link to the job post
+      description: Copy it from your address bar.
+      placeholder: https://...
+    validations:
+      required: true
+  - type: dropdown
+    id: what
+    attributes:
+      label: What went wrong?
+      options:
+        - Nothing happened when I clicked Grab JD
+        - It said it couldn't find the job text
+        - The title, company or place was wrong
+        - Part of the job text was missing
+        - Something else
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Which browser?
+      placeholder: Chrome, Edge, Safari...
+  - type: textarea
+    id: more
+    attributes:
+      label: Anything else?
+      description: Optional. A screenshot helps a lot.
