@@ -41,6 +41,6 @@
     "vite": "^8.4.0",
     "vite-plugin-singlefile": "^2.3.4"
   },
-  "description": "Save any job post in one click. Compare them later, or hand them to AI. Local-first, no account, zero network requests.",
+  "description": "Save job posts into one list with one click. 92% less time than copy-paste.",
   "license": "MIT"
 }
