@@ -2,9 +2,9 @@
 
 # JD Collector
 
-### Save job posts into one clean file, ready to hand to AI.
+### Collect 30 job posts in minutes, then ask AI what they have in common.
 
-92% less time than copy-paste. Free, no sign-up, and your jobs stay on your computer.
+By hand it takes half an hour. Free, no sign-up, and your jobs stay on your computer.
 
 **[▶ Try it now](https://yushawnchen.github.io/jd-collector/)** · [中文说明](README.zh-CN.md)
 
@@ -16,7 +16,7 @@
 
 </div>
 
-**In short:** to see what your dream jobs ask for, you give a pile of job posts to AI. Getting those posts out of job sites is the slow part. JD Collector does that part.
+**Why I made it:** I wanted to know what skills 30 job posts had in common. Copying them by hand took about a minute each, so half an hour in total. So I made a free tool that does it in minutes: one click per job, then one file for your AI.
 
 ## Where it fits
 
@@ -109,7 +109,7 @@ npm run build    # makes the one-file site in docs/index.html
 
 ## In one line
 
-JD Collector gets the jobs you want out of job sites and into one file, so your AI can do the rest.
+JD Collector turns half an hour of copy-paste into a few minutes, so you can ask your AI what your dream jobs have in common.
 
 If it saved you time, **give it a ⭐**. It helps other job seekers find it.
 
