@@ -20,13 +20,9 @@ Free · No sign-up · Your jobs stay on your computer
 
 **In short:** one job post tells you little. Twenty job posts you like tell you exactly what the market wants from you. JD Collector gets those twenty posts into one clean file, so AI can read them all at once and turn them into a plan.
 
-```text
- Collect          Export           Ask AI                   Get a plan
- ───────          ──────           ──────                   ──────────
- 1 click per  →   1 file with  →   "What do these jobs  →   what they all ask for,
- job post         every job        want, and what am        what you're missing,
-                                   I missing?"              what to learn first
-```
+| 1. Collect | 2. Export | 3. Ask AI | 4. Get a plan |
+| --- | --- | --- | --- |
+| One click per job post | One file with every job | "What do these jobs want, and what am I missing?" | What they all ask for, what you're missing, what to learn first |
 
 ## Why it matters
 
