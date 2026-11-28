@@ -9,6 +9,7 @@ import {
   type Status,
   download,
   findDuplicate,
+  GRAB_VERSION,
   loadDeleted,
   mergeDeleted,
   onlyNew,
@@ -271,6 +272,8 @@ export default function App() {
         return void toast.success(t("yayPractice"))
       }
       const firstGrab = !metaRef.current.tried && !!parsed.method && parsed.method !== "text"
+      // Grabbed with an older button: save it anyway, then suggest dragging the new one.
+      const outdated = !!parsed.method && parsed.method !== "text" && (Number(parsed.v) || 1) < GRAB_VERSION
       const job = toJob(parsed)
       const dup = findDuplicate(jobsRef.current, job)
       if (dup) return void toast.info(t("duplicate", { title: dup.title }), { action: { label: t("duplicateAction"), onClick: () => setOpenId(dup.id) } })
@@ -286,6 +289,7 @@ export default function App() {
         description: [job.company, job.location].filter(Boolean).join(" · "),
         action: { label: t("addedAction"), onClick: () => setOpenId(job.id) },
       })
+      if (outdated) window.setTimeout(() => toast.warning(t("oldButton"), { description: t("oldButtonBody"), duration: 15000, action: { label: t("oldButtonAction"), onClick: () => setGuideOpen(true) } }), 800)
       // Once it has proved useful (5 saved jobs), ask for a star, once, and never again.
       if (jobsRef.current.length >= 5 && !metaRef.current.starAsked) {
         updateMeta({ starAsked: true })
