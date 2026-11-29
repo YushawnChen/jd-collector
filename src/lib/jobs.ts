@@ -75,6 +75,16 @@ export function sourceFromUrl(url: string): string {
 /** The version of grab.js shipped with this page. Pastes from an older button get a gentle "please update". */
 export const GRAB_VERSION = 4
 
+/**
+ * Compares the button that made a paste with this page.
+ * "old": the button is older than this page, so it lacks the latest fixes.
+ * "page": the button is newer, so this page is an old copy (a tab left open since before an update).
+ */
+export function buttonStatus(v: unknown): "ok" | "old" | "page" {
+  const n = Number(v) || 1
+  return n < GRAB_VERSION ? "old" : n > GRAB_VERSION ? "page" : "ok"
+}
+
 /** True when a key came from a real link, not just from title + company. */
 export const keyHasLink = (key: string) => !key.includes("|")
 
@@ -462,6 +472,8 @@ export type StoredMeta = {
   guideHidden: boolean
   /** Asked once for a GitHub star, after a few saved jobs. */
   starAsked?: boolean
+  /** Version of the button used for the last grab. Lets the page say "your button is old" as soon as it opens. */
+  grabV?: number
   folderName?: string
 }
 
