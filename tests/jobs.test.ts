@@ -2,7 +2,7 @@
 // how copies are merged, and what an import or paste is allowed to bring in.
 import { describe, expect, it } from "vitest"
 import {
-  detectLanguages, findDuplicate, fromBackupText, fromClipboard, isDeleted, mergeDeleted, mergeJobs,
+  GRAB_VERSION, buttonStatus, detectLanguages, findDuplicate, fromBackupText, fromClipboard, isDeleted, mergeDeleted, mergeJobs,
   normalizeDate, onlyNew, safeUrl, toBackup, toCsv, toJob, tombstonesFor,
 } from "@/lib/jobs"
 
@@ -143,5 +143,14 @@ describe("pasting by hand", () => {
   it("accepts a short real job, in English or Chinese", () => {
     expect(fromClipboard("", "Junior Analyst\nAcme · Warsaw\nWe need someone who knows Excel and SQL, English B2.")).not.toHaveProperty("error")
     expect(fromClipboard("", "数据分析实习生\n岗位职责：整理销售数据，做周报。要求：熟悉 Excel。")).not.toHaveProperty("error")
+  })
+})
+
+describe("button version", () => {
+  it("tells an old button from an old page", () => {
+    expect(buttonStatus(GRAB_VERSION)).toBe("ok")
+    expect(buttonStatus(GRAB_VERSION - 1)).toBe("old")
+    expect(buttonStatus(undefined)).toBe("old") // the first buttons had no version
+    expect(buttonStatus(GRAB_VERSION + 1)).toBe("page")
   })
 })
