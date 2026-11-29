@@ -4,7 +4,7 @@
 import fs from "node:fs"
 import path from "node:path"
 import { describe, expect, it } from "vitest"
-import { type Captured, GRAB_VERSION, toJob } from "@/lib/jobs"
+import { type Captured, GRAB_VERSION, missing, toJob } from "@/lib/jobs"
 
 const code = fs.readFileSync(path.resolve(__dirname, "../src/bookmarklet/grab.js"), "utf8")
 
@@ -67,6 +67,25 @@ describe("Grab JD on real page shapes", () => {
     const j = toJob(p)
     expect(j.employmentType).toBe("internship")
     expect(j.salary).toBe("200元/天")
+  })
+
+  it("a short Chinese job post with job data", () => {
+    const p = grab("jsonld-zh-short.html", "https://careers.example.cn/jobs/pm-intern")
+    expect(p).toMatchObject({ title: "产品经理实习生", company: "示例科技", location: "上海", method: "jsonld" })
+    expect(toJob(p).employmentType).toBe("internship")
+    expect(missing(toJob(p))).not.toContain("gapShort")
+  })
+
+  it("adds folded sections the job data leaves out (Accenture's Qualification)", () => {
+    const p = grab("folded-sections.html", "https://www.example.com/pl-en/careers/jobdetails?id=R00000001_en")
+    expect(p).toMatchObject({ title: "Python Developer Internship Program", company: "Example Consulting", method: "jsonld" })
+    expect(p.description).toContain("WHO WE ARE")
+    expect(p.description).toContain("Qualification\nHERE'S WHAT YOU'LL NEED")
+    expect(p.description).toContain("• Practical knowledge of Python.")
+    // The section that is already in the job data is not added twice, and menus or FAQs are left out.
+    expect(p.description.match(/WHO WE ARE/g)).toHaveLength(1)
+    expect(p.description).not.toContain("Insights")
+    expect(p.description).not.toContain("How do I apply")
   })
 
   it("LinkedIn with the full description already open (copied in the same click)", () => {
