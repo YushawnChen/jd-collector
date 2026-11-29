@@ -73,7 +73,7 @@ export function sourceFromUrl(url: string): string {
 }
 
 /** The version of grab.js shipped with this page. Pastes from an older button get a gentle "please update". */
-export const GRAB_VERSION = 2
+export const GRAB_VERSION = 3
 
 /** True when a key came from a real link, not just from title + company. */
 export const keyHasLink = (key: string) => !key.includes("|")
@@ -360,7 +360,8 @@ export function missing(j: Job): Gap[] {
   if (!j.title) out.push("gapTitle")
   if (!j.company) out.push("gapCompany")
   if (!j.url || j.url.startsWith("file:")) out.push("gapLink")
-  if (j.description.length < 200) out.push("gapShort")
+  // Chinese characters count double, so a complete Chinese JD isn't flagged as too short.
+  if (j.description.length + (j.description.match(/[\u3400-\u9fff]/g) || []).length < 200) out.push("gapShort")
   if (j.method === "generic" || j.method === "text") out.push("gapCheck")
   return out
 }
