@@ -73,7 +73,7 @@ export function sourceFromUrl(url: string): string {
 }
 
 /** The version of grab.js shipped with this page. Pastes from an older button get a gentle "please update". */
-export const GRAB_VERSION = 3
+export const GRAB_VERSION = 4
 
 /** True when a key came from a real link, not just from title + company. */
 export const keyHasLink = (key: string) => !key.includes("|")
