@@ -79,8 +79,14 @@ var JDC = (function () {
   var host = location.hostname.replace(/^www\./, '');
   var path = location.pathname.split('/').filter(Boolean);
   var translated = /translated-(ltr|rtl)/.test(document.documentElement.className);
+  // Side-by-side translation extensions (Immersive Translate and others built like it) add the translation next to
+  // the original text. Those additions are hidden while the page is read, so only the original is saved, then shown again.
+  var TR = '[data-immersive-translate-translation-element-mark], .immersive-translate-target-wrapper, .immersive-translate-target-translation-block-wrapper';
+  var hiddenTr = [];
+  function hideTranslations() { all(TR).forEach(function (e) { hiddenTr.push([e, e.style.getPropertyValue('display'), e.style.getPropertyPriority('display')]); e.style.setProperty('display', 'none', 'important'); }); }
+  function showTranslations() { hiddenTr.forEach(function (p) { if (p[1]) p[0].style.setProperty('display', p[1], p[2]); else p[0].style.removeProperty('display'); }); hiddenTr = []; }
   // v = version of this script. Bump it when grab.js changes; JD Collector asks people with an older button to drag the new one.
-  var job = { v: 3, url: location.href, title: '', company: '', location: '', workMode: '', employmentType: '', salary: '', postedAt: '', deadline: '', description: '', method: '', host: host };
+  var job = { v: 4, url: location.href, title: '', company: '', location: '', workMode: '', employmentType: '', salary: '', postedAt: '', deadline: '', description: '', method: '', host: host };
   var cap = function (s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : ''; };
 
   /* Company guess from the address for hiring systems that put the employer in the URL. */
@@ -309,10 +315,11 @@ var JDC = (function () {
     var dt = flat(document.title);
     if (!job.title) {
       var h = all('h1,h2').map(function (e) { return flat(txt(e)); }).filter(function (t) { return t.length > 3 && t.length < 160 && dt.indexOf(t) > -1; })[0];
-      job.title = h || flat(dt.split(/\s+[|—–]\s+|\s+-\s+/)[0]) || meta('og:title');
+      // With a side-by-side translation on, the tab title is translated too: the page heading holds the original.
+      job.title = h || (hiddenTr.length && flat(txt(one('h1')))) || flat(dt.split(/\s+[|—–]\s+|\s+-\s+/)[0]) || meta('og:title');
     }
     if (!job.company && /greenhouse\.io/.test(host)) { var g = dt.match(/ at (.+)$/); if (g) job.company = g[1]; }
-    if (!job.company && !/linkedin|pracuj|justjoin|rocketjobs|theprotocol|indeed|glassdoor|greenhouse|lever|ashby|workday|smartrecruiters/.test(host)) {
+    if (!job.company && !hiddenTr.length && !/linkedin|pracuj|justjoin|rocketjobs|theprotocol|indeed|glassdoor|greenhouse|lever|ashby|workday|smartrecruiters/.test(host)) {
       var segs = dt.split(/\s+[|—–]\s+/);
       if (segs.length > 1) job.company = flat(segs[segs.length - 1].replace(/\b(careers?|jobs?|karriere|kariera|praca)\b|\.jobs$/gi, '')).replace(/^[-–—|\s]+|[-–—|\s]+$/g, '');
     }
@@ -372,6 +379,9 @@ var JDC = (function () {
   }
 
   function finish(found) {
+    try { finishInner(found); } finally { showTranslations(); }
+  }
+  function finishInner(found) {
     if (found && translated && job.method !== 'jsonld') {
       if (pendingCopy) { pendingCopy.fail(new Error('translated')); pendingCopy = null; }
       window.__jdc = { fail: 'translated' };
@@ -390,6 +400,7 @@ var JDC = (function () {
   }
 
   return function run() {
+    hideTranslations();
     var sel = String(window.getSelection()).trim();
     if (sel.length > 120) {
       if (/linkedin\./.test(host)) linkedin(function () {}, true);
