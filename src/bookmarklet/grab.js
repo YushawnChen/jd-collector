@@ -80,7 +80,7 @@ var JDC = (function () {
   var path = location.pathname.split('/').filter(Boolean);
   var translated = /translated-(ltr|rtl)/.test(document.documentElement.className);
   // v = version of this script. Bump it when grab.js changes; JD Collector asks people with an older button to drag the new one.
-  var job = { v: 2, url: location.href, title: '', company: '', location: '', workMode: '', employmentType: '', salary: '', postedAt: '', deadline: '', description: '', method: '', host: host };
+  var job = { v: 3, url: location.href, title: '', company: '', location: '', workMode: '', employmentType: '', salary: '', postedAt: '', deadline: '', description: '', method: '', host: host };
   var cap = function (s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : ''; };
 
   /* Company guess from the address for hiring systems that put the employer in the URL. */
@@ -149,7 +149,9 @@ var JDC = (function () {
     job.company = flat(decode(name(p.hiringOrganization)));
     var locs = [].concat(p.jobLocation || []).map(function (l) {
       var a = (l && l.address) || l || {}; if (typeof a === 'string') return a;
-      return uniqParts([a.addressLocality, a.addressRegion, name(a.addressCountry)].filter(Boolean).join(', ')) || name(l);
+      // A bare country code ("CN", "PL") next to a city adds nothing for people: keep the city.
+      var country = name(a.addressCountry); if (/^[A-Z]{2,3}$/.test(country) && a.addressLocality) country = '';
+      return uniqParts([a.addressLocality, a.addressRegion, country].filter(Boolean).join(', ')) || name(l);
     }).filter(Boolean);
     job.location = locs.filter(function (v, i, a) { return a.indexOf(v) === i; }).slice(0, 3).join(' / ');
     if (/telecommute/i.test(JSON.stringify(p.jobLocationType || ''))) job.workMode = 'Remote';
@@ -167,7 +169,8 @@ var JDC = (function () {
     job.deadline = String(p.validThrough || '').slice(0, 10);
     job.description = htmlToText(p.description);
     job.method = 'jsonld';
-    return job.description.length >= 200;
+    // Long enough to be a real job ad. Chinese characters count double (they carry about twice as much).
+    return job.description.length + (job.description.match(/[\u3400-\u9fff]/g) || []).length >= 200;
   }
 
   /* ---------- known page layouts (hiring systems and job boards) ---------- */
@@ -241,7 +244,7 @@ var JDC = (function () {
     var best = null, bestScore = 0;
     all('article,main,section,div').forEach(function (e) {
       // Chinese packs about twice as much into a character, so each one counts double.
-      var t = txt(e), size = t.length + (t.match(/[\u3400-\u9fff]/g) || []).length; if (size < 300 || size > 40000) return;
+      var t = txt(e), size = t.length + (t.match(/[\u3400-\u9fff]/g) || []).length; if (size < 240 || size > 40000) return;
       var score = keys.filter(function (k) { return k.test(t); }).length;
       if (score > bestScore || (score === bestScore && best && t.length < txt(best).length)) { best = e; bestScore = score; }
     });
@@ -249,6 +252,33 @@ var JDC = (function () {
     job.description = tidy(txt(best));
     job.method = 'generic';
     return true;
+  }
+
+  /* ---------- folded sections the ad left out ---------- */
+  // Some pages split the ad into folded sections, and their job data only holds the first one.
+  // Accenture: "Job Description" is in the data, "Qualification" (the requirements) is only on the page.
+  // Folded text is still in the page, just hidden, so it is read even when the section is closed.
+  var SECTION = /qualification|requirement|description|what you('ll| will) (need|bring)|about you|who you are|your profile|skills|experience|we offer|benefits|what('s| is) in it for you|responsibilit|what you('ll| will) do|wymagania|oferujemy|obowiązki|zakres|任职|要求|职责|描述|福利/i;
+  function addFolded() {
+    if (/linkedin\./.test(host)) return;
+    var key = function (s) { return flat(s).toLowerCase().replace(/[^\w㐀-鿿]+/g, ''); };
+    var have = key(job.description), seen = [], extra = [];
+    all('[aria-controls], details > summary').forEach(function (b) {
+      if (extra.length >= 4) return;
+      var panel = b.tagName === 'SUMMARY' ? b.parentNode : document.getElementById(b.getAttribute('aria-controls'));
+      if (!panel || seen.indexOf(panel) > -1 || panel.contains(b) && b.tagName !== 'SUMMARY') return;
+      seen.push(panel);
+      var head = flat(b.textContent), body = htmlToText(panel.innerHTML);
+      if (b.tagName === 'SUMMARY' && body.indexOf(head) === 0) body = tidy(body.slice(head.length));
+      if (head.length > 60 || body.length < 80 || body.length > 20000) return;
+      // Only sections whose title says they are part of the ad (not menus, FAQs or cookie notices).
+      if (!SECTION.test(head)) return;
+      var k = key(body);
+      // Already in the description (or it is the description itself): skip.
+      if (have.indexOf(k.slice(0, 120)) > -1 || k.indexOf(have.slice(0, 120)) > -1) return;
+      extra.push(head + '\n' + body);
+    });
+    if (extra.length) job.description = tidy([job.description].concat(extra).join('\n\n'));
   }
 
   /* ---------- what the page shows next to the ad (deadline, language levels) ---------- */
@@ -352,6 +382,7 @@ var JDC = (function () {
       window.__jdc = { fail: 'notfound' };
       return note(host.indexOf('linkedin.') > -1 ? L.li : L.none, true);
     }
+    if (job.method !== 'selection') addFolded();
     layoutMeta(layoutFor());
     fillCommon();
     job.capturedAt = new Date().toISOString();
