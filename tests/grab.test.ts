@@ -88,6 +88,16 @@ describe("Grab JD on real page shapes", () => {
     expect(p.description).not.toContain("How do I apply")
   })
 
+  it("saves only the original text when a side-by-side translation is on", () => {
+    const p = grab("side-by-side-translation.html", "https://careers.example.com/jobs/fde")
+    expect(p.title).toBe("Forward Deployed Engineer, Generative AI")
+    expect(p.description).toContain("Bachelor's degree in Computer Science")
+    expect(p.description).not.toMatch(/[㐀-鿿]/)
+    // The translation is shown again afterwards.
+    const tr = document.querySelectorAll<HTMLElement>("[data-immersive-translate-translation-element-mark]")
+    expect([...tr].every((e) => e.style.display === "")).toBe(true)
+  })
+
   it("LinkedIn with the full description already open (copied in the same click)", () => {
     const p = grab("linkedin.html", "https://www.linkedin.com/jobs/view/4494902872/")
     expect(p).toMatchObject({ title: "Product Analyst", company: "Example Corp", method: "linkedin" })
