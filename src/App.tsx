@@ -10,6 +10,7 @@ import {
   download,
   findDuplicate,
   GRAB_VERSION,
+  buttonStatus,
   loadDeleted,
   mergeDeleted,
   onlyNew,
@@ -191,6 +192,15 @@ export default function App() {
     [commit, flushToFolder, t],
   )
 
+  // The last grab came from an older button: say so as soon as the page opens, not only at the next paste.
+  React.useEffect(() => {
+    if (buttonStatus(metaRef.current.grabV ?? GRAB_VERSION) !== "old") return
+    const id = window.setTimeout(() => toast.warning(t("oldButtonOpen"), { description: t("oldButtonOpenBody"), duration: 20000, action: { label: t("oldButtonAction"), onClick: () => setGuideOpen(true) } }), 1200)
+    return () => window.clearTimeout(id)
+    // run once on start
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
   React.useEffect(() => {
     void navigator.storage?.persist?.()
     void (async () => {
@@ -271,12 +281,22 @@ export default function App() {
         celebrate(null, true)
         return void toast.success(t("yayPractice"))
       }
-      const firstGrab = !metaRef.current.tried && !!parsed.method && parsed.method !== "text"
-      // Grabbed with an older button: save it anyway, then suggest dragging the new one.
-      const outdated = !!parsed.method && parsed.method !== "text" && (Number(parsed.v) || 1) < GRAB_VERSION
+      const grabbedJob = !!parsed.method && parsed.method !== "text"
+      const firstGrab = !metaRef.current.tried && grabbedJob
+      // Older button: save the job anyway, then suggest dragging the new one.
+      // Newer button: this tab is an old copy of the page (left open since before an update), so suggest a refresh.
+      const status = grabbedJob ? buttonStatus(parsed.v) : "ok"
+      if (grabbedJob) updateMeta({ grabV: Number(parsed.v) || 1 })
+      const nudge = () => {
+        if (status === "old") window.setTimeout(() => toast.warning(t("oldButton"), { description: t("oldButtonBody"), duration: 15000, action: { label: t("oldButtonAction"), onClick: () => setGuideOpen(true) } }), 800)
+        if (status === "page") window.setTimeout(() => toast.warning(t("oldPage"), { description: t("oldPageBody"), duration: 15000, action: { label: t("oldPageAction"), onClick: () => window.location.reload() } }), 800)
+      }
       const job = toJob(parsed)
       const dup = findDuplicate(jobsRef.current, job)
-      if (dup) return void toast.info(t("duplicate", { title: dup.title }), { action: { label: t("duplicateAction"), onClick: () => setOpenId(dup.id) } })
+      if (dup) {
+        toast.info(t("duplicate", { title: dup.title }), { action: { label: t("duplicateAction"), onClick: () => setOpenId(dup.id) } })
+        return void nudge()
+      }
       if (!commit([job, ...jobsRef.current])) return
       setSegment("inbox")
       if (firstGrab) {
@@ -289,7 +309,7 @@ export default function App() {
         description: [job.company, job.location].filter(Boolean).join(" · "),
         action: { label: t("addedAction"), onClick: () => setOpenId(job.id) },
       })
-      if (outdated) window.setTimeout(() => toast.warning(t("oldButton"), { description: t("oldButtonBody"), duration: 15000, action: { label: t("oldButtonAction"), onClick: () => setGuideOpen(true) } }), 800)
+      nudge()
       // Once it has proved useful (5 saved jobs), ask for a star, once, and never again.
       if (jobsRef.current.length >= 5 && !metaRef.current.starAsked) {
         updateMeta({ starAsked: true })
