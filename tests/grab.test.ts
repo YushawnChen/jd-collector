@@ -98,6 +98,19 @@ describe("Grab JD on real page shapes", () => {
     expect([...tr].every((e) => e.style.display === "")).toBe(true)
   })
 
+  it("ByteDance campus (Feishu Recruiting system): company from the end of the tab title", () => {
+    const p = grab("bytedance.html", "https://jobs.bytedance.com/campus/position/7000000000000000001/detail")
+    expect(p).toMatchObject({ title: "多模态大模型后端开发实习生 - 智能创作", company: "示例跳动", location: "上海、杭州、北京", method: "site" })
+    expect(p.description).toContain("职位要求")
+  })
+
+  it("a tab titled just 岗位详情: the job's name comes from the big text on the page", () => {
+    const p = grab("generic-title.html", "https://join.example.com/post_detail.html?postid=1")
+    expect(p.title).toBe("Agent开发工程师")
+    expect(p.company).toBe("示例")
+    expect(p.description).toContain("岗位要求")
+  })
+
   it("LinkedIn with the full description already open (copied in the same click)", () => {
     const p = grab("linkedin.html", "https://www.linkedin.com/jobs/view/4494902872/")
     expect(p).toMatchObject({ title: "Product Analyst", company: "Example Corp", method: "linkedin" })
