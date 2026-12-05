@@ -73,7 +73,7 @@ export function sourceFromUrl(url: string): string {
 }
 
 /** The version of grab.js shipped with this page. Pastes from an older button get a gentle "please update". */
-export const GRAB_VERSION = 4
+export const GRAB_VERSION = 5
 
 /**
  * Compares the button that made a paste with this page.
