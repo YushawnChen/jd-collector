@@ -325,12 +325,18 @@ export default function App() {
     [commit, openUpdateGuide, t, updateMeta],
   )
 
+  const guideUpdateRef = React.useRef(guideUpdate)
+  guideUpdateRef.current = guideUpdate
   const onInstalled = React.useCallback(
     (el: HTMLElement) => {
-      if (metaRef.current.installed) return
-      updateMeta({ installed: true })
+      // Dragged up while an old button is still in use: that is the update, so it gets the same celebration.
+      const wasInstalled = metaRef.current.installed
+      const updating = guideUpdateRef.current || buttonStatus(metaRef.current.grabV ?? GRAB_VERSION) === "old"
+      if (wasInstalled && !updating) return
+      updateMeta({ installed: true, grabV: GRAB_VERSION })
+      setGuideUpdate(false)
       celebrate(el)
-      toast.success(t("yayInstalled"))
+      toast.success(t(wasInstalled ? "yayUpdated" : "yayInstalled"))
     },
     [t, updateMeta],
   )
