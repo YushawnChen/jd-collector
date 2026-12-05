@@ -54,6 +54,7 @@ export function GuideDialog({
   onChooseFolder,
   onExport,
   hasJobs,
+  updating = false,
 }: {
   open: boolean
   onOpenChange: (o: boolean) => void
@@ -65,6 +66,8 @@ export function GuideDialog({
   onChooseFolder: () => void
   onExport: () => void
   hasJobs: boolean
+  /** Opened from "your button is out of date": always offer the new button to drag, even if one is already in the bar. */
+  updating?: boolean
 }) {
   const { t } = useI18n()
   const [i, setI] = React.useState(0)
@@ -79,6 +82,13 @@ export function GuideDialog({
   const action = (() => {
     switch (i) {
       case 0:
+        if (updating)
+          return (
+            <span className="flex flex-col items-center gap-2">
+              <BookmarkletLink onDroppedOutside={onInstalled} />
+              <span className="text-muted-foreground text-center text-sm text-pretty">{t("g1Update")}</span>
+            </span>
+          )
         return installed ? <Done>{t("g1Done")}</Done> : <BookmarkletLink onDroppedOutside={onInstalled} />
       case 1:
         return done[1] ? <Done>{t("g2Done")}</Done> : <Hint><MousePointerClick className="size-4" />{t("g2Do")}</Hint>
