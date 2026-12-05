@@ -212,7 +212,8 @@ export function JobsTable({
         header: ({ column }) => (
           <SortHeader label={t("colJob")} sorted={column.getIsSorted()} onClick={() => column.toggleSorting(column.getIsSorted() === "asc")} />
         ),
-        meta: { className: "w-full max-w-0" },
+        // Takes the spare width, but never less than room for a readable title: other columns give way first.
+        meta: { className: "w-full max-w-0 min-w-52" },
         cell: ({ row }) => {
           const j = row.original
           const gaps = j.status === "inbox" ? missing(j) : []
@@ -266,8 +267,8 @@ export function JobsTable({
         header: () => t("colLangs"),
         enableSorting: false,
         filterFn: (row, _id, value: string[]) => fitsLanguages(row.original, value),
-        // The title column takes the spare width; this keeps room for up to three badges on one or two lines.
-        meta: { className: "hidden sm:table-cell lg:min-w-72" },
+        // Room for a couple of badges per line; more wrap onto the next line.
+        meta: { className: "hidden sm:table-cell lg:min-w-44" },
         cell: ({ row }) => <LanguageBadges job={row.original} />,
       },
       {
@@ -291,7 +292,8 @@ export function JobsTable({
         accessorKey: "source",
         header: () => t("colSource"),
         meta: { className: "hidden lg:table-cell" },
-        cell: ({ row }) => <span className="text-muted-foreground whitespace-nowrap">{row.original.source}</span>,
+        // Long site addresses (zhaopin.meituan.com) are cut short so they never squeeze the job titles.
+        cell: ({ row }) => <span className="text-muted-foreground block max-w-36 truncate" title={row.original.source}>{row.original.source}</span>,
       },
       {
         accessorKey: "capturedAt",
