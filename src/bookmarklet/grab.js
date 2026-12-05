@@ -86,7 +86,7 @@ var JDC = (function () {
   function hideTranslations() { all(TR).forEach(function (e) { hiddenTr.push([e, e.style.getPropertyValue('display'), e.style.getPropertyPriority('display')]); e.style.setProperty('display', 'none', 'important'); }); }
   function showTranslations() { hiddenTr.forEach(function (p) { if (p[1]) p[0].style.setProperty('display', p[1], p[2]); else p[0].style.removeProperty('display'); }); hiddenTr = []; }
   // v = version of this script. Bump it when grab.js changes; JD Collector asks people with an older button to drag the new one.
-  var job = { v: 5, url: location.href, title: '', company: '', location: '', workMode: '', employmentType: '', salary: '', postedAt: '', deadline: '', description: '', method: '', host: host };
+  var job = { v: 6, url: location.href, title: '', company: '', location: '', workMode: '', employmentType: '', salary: '', postedAt: '', deadline: '', description: '', method: '', host: host };
   var cap = function (s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : ''; };
 
   /* Company guess from the address for hiring systems that put the employer in the URL. */
@@ -311,13 +311,15 @@ var JDC = (function () {
     if (d) job.deadline = d[1];
   }
   // Some career sites name every tab "职位详情 | 腾讯校招" or "Job details". The job's name is then the biggest text near the top.
-  var GENERIC_TITLE = /^(职位|岗位|招聘|工作)?\s*(详情|信息|描述|介绍)$|^(job|position|vacancy|role|opening)s?\s*(details?|description|info|posting)?$/i;
+  var GENERIC_TITLE = /^(职位|岗位|招聘|工作)?\s*(详情|信息|描述|介绍)$|^(基础信息|基本信息|岗位职责|工作职责|工作内容|任职要求|任职资格|职位要求|岗位要求)$|^(job|position|vacancy|role|opening)s?\s*(details?|description|info|posting|requirements)?$/i;
+  // A tab named after the site itself ("阿里巴巴校园招聘", "Acme Careers") says nothing about the job either.
+  var SITE_NAME = /^(.{0,12}?)\s*(校园招聘|校招|社会招聘|社招|招聘官网|招聘|careers?|jobs)$/i;
   function bigHeading() {
     var best = '', bestSize = 0, laidOut = document.body && document.body.getBoundingClientRect().height > 0;
     all('h1,h2,h3,div,span,p,strong').forEach(function (e) {
       if (e.children.length) return;
       var t = flat(txt(e)); if (t.length < 2 || t.length > 80 || GENERIC_TITLE.test(t)) return;
-      if (/^.{0,8}(校园招聘|校招|招聘|careers?)$/i.test(t)) return; // the site's own name in the header
+      if (SITE_NAME.test(t)) return; // the site's own name in the header
       var r = e.getBoundingClientRect();
       if (laidOut && (!r.width || !r.height || r.top + (window.scrollY || 0) > 700)) return;
       var size = parseFloat(getComputedStyle(e).fontSize) || 0;
@@ -333,7 +335,7 @@ var JDC = (function () {
       // With a side-by-side translation on, the tab title is translated too: the page heading holds the original.
       job.title = h || (hiddenTr.length && flat(txt(one('h1')))) || flat(dt.split(/\s+[|—–]\s+|\s+-\s+/)[0]) || meta('og:title');
     }
-    if (GENERIC_TITLE.test(flat(job.title))) job.title = bigHeading() || job.title;
+    if (GENERIC_TITLE.test(flat(job.title)) || SITE_NAME.test(flat(job.title))) job.title = bigHeading() || job.title;
     if (!job.company && /greenhouse\.io/.test(host)) { var g = dt.match(/ at (.+)$/); if (g) job.company = g[1]; }
     if (!job.company && !hiddenTr.length && !/linkedin|pracuj|justjoin|rocketjobs|theprotocol|indeed|glassdoor|greenhouse|lever|ashby|workday|smartrecruiters/.test(host)) {
       var segs = dt.split(/\s+[|—–]\s+/);
@@ -343,6 +345,9 @@ var JDC = (function () {
         // "腾讯校招", "美团招聘" → "腾讯", "美团"
         .replace(/(校园招聘|校招|社会招聘|社招|招聘官网|招聘)$/, '').trim();
     }
+    // A tab that is just "阿里巴巴校园招聘": the company is the name in front.
+    // (Only when the job's name came from the page, so a job really called "…招聘" is left alone.)
+    if (!job.company && flat(job.title) !== dt) { var sn = dt.match(SITE_NAME); if (sn && sn[1] && !/[|—–-]/.test(sn[1])) job.company = flat(sn[1]); }
     if (!job.company) job.company = companyFromUrl();
     if (!job.company && !/linkedin|pracuj|justjoin|rocketjobs|theprotocol|indeed|glassdoor/.test(host)) job.company = meta('og:site_name');
     job.title = job.title.slice(0, 200);
