@@ -86,7 +86,7 @@ var JDC = (function () {
   function hideTranslations() { all(TR).forEach(function (e) { hiddenTr.push([e, e.style.getPropertyValue('display'), e.style.getPropertyPriority('display')]); e.style.setProperty('display', 'none', 'important'); }); }
   function showTranslations() { hiddenTr.forEach(function (p) { if (p[1]) p[0].style.setProperty('display', p[1], p[2]); else p[0].style.removeProperty('display'); }); hiddenTr = []; }
   // v = version of this script. Bump it when grab.js changes; JD Collector asks people with an older button to drag the new one.
-  var job = { v: 4, url: location.href, title: '', company: '', location: '', workMode: '', employmentType: '', salary: '', postedAt: '', deadline: '', description: '', method: '', host: host };
+  var job = { v: 5, url: location.href, title: '', company: '', location: '', workMode: '', employmentType: '', salary: '', postedAt: '', deadline: '', description: '', method: '', host: host };
   var cap = function (s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : ''; };
 
   /* Company guess from the address for hiring systems that put the employer in the URL. */
@@ -190,7 +190,7 @@ var JDC = (function () {
     { m: /theprotocol\.it/, title: '[data-test="text-offerTitle"], h1', company: '[data-test="text-offerEmployer"]', desc: '[data-test="section-responsibilities"], [data-test="section-requirements"], [data-test="section-requirements-expected"], [data-test="section-offered"], [data-test="section-about-us-description"]', multi: true },
     { m: /justjoin\.it|rocketjobs\.pl/, title: 'h1', desc: '[data-test-id="offer-description"], .job-details' },
     { m: /indeed\./, title: '[data-testid="company-info-title-row"], [data-testid="jobsearch-JobInfoHeader-title"], h1', company: '[data-testid="company-info-metadata"], [data-testid="inlineHeader-companyName"]', desc: '#jobDescriptionText, [data-testid="vj-job-description-heading"] ~ div', indeed: true },
-    { m: /jobs\.feishu\.cn/, title: '.jobDetail .job-title', loc: '.jobDetail .job-info > span:first-child', desc: '.jobDetail .block-title, .jobDetail .block-content', multi: true, feishu: true },
+    { m: /jobs\.feishu\.cn|jobs\.bytedance\.com/, title: '.jobDetail .job-title', loc: '.jobDetail .job-info > span:first-child', desc: '.jobDetail .block-title, .jobDetail .block-content', multi: true, feishu: true },
     { m: /mokahr\.com/, title: '[class*="job-info-"] [class^="title-"]', loc: '[class*="job-info-"] [class^="location-"]', desc: '[class*="job-details-"] [class^="content-"], [class*="job-description-"]', moka: true },
     { m: /amazon\.jobs/, title: 'h1.title, h1', company: '.details-line, .location-icon + *', loc: '.association-content', desc: '#job-detail-body .section', multi: true },
     { m: /google\.com\/about\/careers|careers\.google\.com/, desc: '.aG5W3, .BDNOWe, .KwJkGe', multi: true, google: true }
@@ -310,6 +310,21 @@ var JDC = (function () {
       body.match(/(?:deadline|apply (?:by|before)|closing date|applications? close|valid until|offer valid until|ważna do|oferta ważna do|termin składania[^:\n]*)\s*:?\s*(\d{1,2}[./]\d{1,2}[./]\d{4}|\d{4}-\d{2}-\d{2})/i);
     if (d) job.deadline = d[1];
   }
+  // Some career sites name every tab "职位详情 | 腾讯校招" or "Job details". The job's name is then the biggest text near the top.
+  var GENERIC_TITLE = /^(职位|岗位|招聘|工作)?\s*(详情|信息|描述|介绍)$|^(job|position|vacancy|role|opening)s?\s*(details?|description|info|posting)?$/i;
+  function bigHeading() {
+    var best = '', bestSize = 0, laidOut = document.body && document.body.getBoundingClientRect().height > 0;
+    all('h1,h2,h3,div,span,p,strong').forEach(function (e) {
+      if (e.children.length) return;
+      var t = flat(txt(e)); if (t.length < 2 || t.length > 80 || GENERIC_TITLE.test(t)) return;
+      if (/^.{0,8}(校园招聘|校招|招聘|careers?)$/i.test(t)) return; // the site's own name in the header
+      var r = e.getBoundingClientRect();
+      if (laidOut && (!r.width || !r.height || r.top + (window.scrollY || 0) > 700)) return;
+      var size = parseFloat(getComputedStyle(e).fontSize) || 0;
+      if (size > bestSize) { best = t; bestSize = size; }
+    });
+    return bestSize >= 20 ? best : '';
+  }
   function fillCommon() {
     pageExtras();
     var dt = flat(document.title);
@@ -318,10 +333,15 @@ var JDC = (function () {
       // With a side-by-side translation on, the tab title is translated too: the page heading holds the original.
       job.title = h || (hiddenTr.length && flat(txt(one('h1')))) || flat(dt.split(/\s+[|—–]\s+|\s+-\s+/)[0]) || meta('og:title');
     }
+    if (GENERIC_TITLE.test(flat(job.title))) job.title = bigHeading() || job.title;
     if (!job.company && /greenhouse\.io/.test(host)) { var g = dt.match(/ at (.+)$/); if (g) job.company = g[1]; }
     if (!job.company && !hiddenTr.length && !/linkedin|pracuj|justjoin|rocketjobs|theprotocol|indeed|glassdoor|greenhouse|lever|ashby|workday|smartrecruiters/.test(host)) {
       var segs = dt.split(/\s+[|—–]\s+/);
-      if (segs.length > 1) job.company = flat(segs[segs.length - 1].replace(/\b(careers?|jobs?|karriere|kariera|praca)\b|\.jobs$/gi, '')).replace(/^[-–—|\s]+|[-–—|\s]+$/g, '');
+      // "… - 智能创作 - 字节跳动": the last short part after " - " is the company.
+      if (segs.length < 2) { var dash = dt.split(/\s+-\s+/); if (dash.length > 2 && dash[dash.length - 1].length <= 20) segs = dash; }
+      if (segs.length > 1) job.company = flat(segs[segs.length - 1].replace(/\b(careers?|jobs?|karriere|kariera|praca)\b|\.jobs$/gi, '')).replace(/^[-–—|\s]+|[-–—|\s]+$/g, '')
+        // "腾讯校招", "美团招聘" → "腾讯", "美团"
+        .replace(/(校园招聘|校招|社会招聘|社招|招聘官网|招聘)$/, '').trim();
     }
     if (!job.company) job.company = companyFromUrl();
     if (!job.company && !/linkedin|pracuj|justjoin|rocketjobs|theprotocol|indeed|glassdoor/.test(host)) job.company = meta('og:site_name');
