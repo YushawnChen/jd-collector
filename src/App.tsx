@@ -69,6 +69,12 @@ export default function App() {
   const [openId, setOpenId] = React.useState<string | null>(null)
   const [forceGuide, setForceGuide] = React.useState(false)
   const [guideOpen, setGuideOpen] = React.useState(false)
+  // Opened from "your button is out of date": the guide then offers the new button to drag.
+  const [guideUpdate, setGuideUpdate] = React.useState(false)
+  const openUpdateGuide = React.useCallback(() => {
+    setGuideUpdate(true)
+    setGuideOpen(true)
+  }, [])
   // The bookmark was clicked on this page (it announces itself), so the guide can tick that step.
   const [grabbed, setGrabbed] = React.useState(false)
   React.useEffect(() => {
@@ -195,7 +201,7 @@ export default function App() {
   // The last grab came from an older button: say so as soon as the page opens, not only at the next paste.
   React.useEffect(() => {
     if (buttonStatus(metaRef.current.grabV ?? GRAB_VERSION) !== "old") return
-    const id = window.setTimeout(() => toast.warning(t("oldButtonOpen"), { description: t("oldButtonOpenBody"), duration: 20000, action: { label: t("oldButtonAction"), onClick: () => setGuideOpen(true) } }), 1200)
+    const id = window.setTimeout(() => toast.warning(t("oldButtonOpen"), { description: t("oldButtonOpenBody"), duration: 20000, action: { label: t("oldButtonAction"), onClick: openUpdateGuide } }), 1200)
     return () => window.clearTimeout(id)
     // run once on start
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -288,7 +294,7 @@ export default function App() {
       const status = grabbedJob ? buttonStatus(parsed.v) : "ok"
       if (grabbedJob) updateMeta({ grabV: Number(parsed.v) || 1 })
       const nudge = () => {
-        if (status === "old") window.setTimeout(() => toast.warning(t("oldButton"), { description: t("oldButtonBody"), duration: 15000, action: { label: t("oldButtonAction"), onClick: () => setGuideOpen(true) } }), 800)
+        if (status === "old") window.setTimeout(() => toast.warning(t("oldButton"), { description: t("oldButtonBody"), duration: 15000, action: { label: t("oldButtonAction"), onClick: openUpdateGuide } }), 800)
         if (status === "page") window.setTimeout(() => toast.warning(t("oldPage"), { description: t("oldPageBody"), duration: 15000, action: { label: t("oldPageAction"), onClick: () => window.location.reload() } }), 800)
       }
       const job = toJob(parsed)
@@ -316,7 +322,7 @@ export default function App() {
         window.setTimeout(() => toast(t("starAsk"), { description: t("starAskBody"), duration: 12000, action: { label: t("starAction"), onClick: () => window.open(REPO_URL, "_blank", "noopener,noreferrer") } }), 1500)
       }
     },
-    [commit, t, updateMeta],
+    [commit, openUpdateGuide, t, updateMeta],
   )
 
   const onInstalled = React.useCallback(
@@ -549,7 +555,11 @@ export default function App() {
       <JobDrawer job={openJobObj} open={!!openJobObj} onOpenChange={(o) => !o && setOpenId(null)} onSave={saveOne} onRemove={(id) => remove([id])} onOpenOther={(id) => setOpenId(id)} />
       <GuideDialog
         open={guideOpen}
-        onOpenChange={setGuideOpen}
+        onOpenChange={(o) => {
+          setGuideOpen(o)
+          if (!o) setGuideUpdate(false)
+        }}
+        updating={guideUpdate}
         installed={meta.installed}
         grabbed={grabbed}
         tried={meta.tried}
