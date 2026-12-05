@@ -69,6 +69,7 @@ const en = {
   start1NoBar: "No bookmarks bar? Press ⌘⇧B",
   startHide: "Hide",
   yayInstalled: "Nice! “Grab JD” is in your bookmarks bar",
+  yayUpdated: "New button added! Now delete the old one from your bookmarks bar",
   yayPractice: "That’s it! Now do the same on any real job post.",
   yayFirst: "Your first job is saved!",
 
@@ -329,6 +330,7 @@ const zh: typeof en = {
   start1NoBar: "看不到书签栏？按 ⌘⇧B",
   startHide: "收起",
   yayInstalled: "好！「抓取 JD」已经在书签栏了",
+  yayUpdated: "新按钮装好了！记得删掉书签栏里旧的那个",
   yayPractice: "就这么简单！以后在真实岗位页面也这样做。",
   yayFirst: "第一个岗位存好了！",
 
