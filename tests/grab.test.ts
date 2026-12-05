@@ -111,6 +111,13 @@ describe("Grab JD on real page shapes", () => {
     expect(p.description).toContain("岗位要求")
   })
 
+  it("a tab titled just with the site name (阿里巴巴校园招聘): job name from the page, company from the tab", () => {
+    const p = grab("site-name-title.html", "https://campus-talent.example.com/campus/position/1")
+    expect(p.title).toBe("AI导购&智能推荐-示例星")
+    expect(p.company).toBe("示例巴巴")
+    expect(p.description).toContain("职位要求")
+  })
+
   it("LinkedIn with the full description already open (copied in the same click)", () => {
     const p = grab("linkedin.html", "https://www.linkedin.com/jobs/view/4494902872/")
     expect(p).toMatchObject({ title: "Product Analyst", company: "Example Corp", method: "linkedin" })
